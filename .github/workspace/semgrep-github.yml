@@ -1,0 +1,43 @@
+
+name: Semgrep SAST and SCA Scan
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  semgrep:
+    name: Semgrep SAST and SCA
+    runs-on: ubuntu-latest
+
+    env:
+      SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
+
+    steps:
+      # Step 1: Checkout repository
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # Step 2: Set up Python
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      # Step 3: Install Semgrep
+      - name: Install Semgrep
+        run: |
+          python -m pip install --upgrade semgrep
+
+      # Step 4: Run SAST and SCA scans
+      - name: Run Semgrep SAST and SCA
+        run: |
+          semgrep ci --supply-chain
